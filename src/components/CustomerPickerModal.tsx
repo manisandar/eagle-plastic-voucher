@@ -27,13 +27,15 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return customers;
-    return customers.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.phone.toLowerCase().includes(q) ||
-        c.address.toLowerCase().includes(q)
-    );
+    const list = !q
+      ? [...customers]
+      : customers.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q) ||
+            c.phone.toLowerCase().includes(q) ||
+            c.address.toLowerCase().includes(q)
+        );
+    return list.sort((a, b) => a.name.localeCompare(b.name, ['my', 'en']));
   }, [customers, search]);
 
   if (!isOpen) return null;
