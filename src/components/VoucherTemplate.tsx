@@ -1,4 +1,5 @@
 import React from 'react';
+import { Phone } from 'lucide-react';
 import type { VoucherData } from '../types/voucher';
 import { formatDisplayDate, toBurmeseDigits } from '../utils/exportVoucher';
 
@@ -42,8 +43,9 @@ export const VoucherTemplate: React.FC<VoucherTemplateProps> = ({ data }) => {
             <span>လိပ်စာ(၁) (ဎ/၅၆)၊စက်မှုလမ်း၊အောင်မင်္ဂလာအဝေးပြေးဝန်း။</span>
             <span>လိပ်စာ(၂) (၃၃၂)၊ဆရာစံလမ်း၊(၂/ခ)ရပ်ကွက်၊မင်္ဂလာဒုံ။</span>
           </div>
-          <div className="mt-1.5 text-center text-[16px] font-bold tracking-wide text-slate-900">
-            ☎ 09 965054335, 09 5054335, 09 771180951
+          <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[16px] font-bold tracking-wide text-slate-900">
+            <Phone className="h-4 w-4 shrink-0 fill-slate-900 text-slate-900" />
+            <span>09 965054335, 09 5054335, 09 771180951</span>
           </div>
 
           {/* Customer & Date Meta — Fixed label widths for exact vertical alignment */}
@@ -138,7 +140,7 @@ export const VoucherTemplate: React.FC<VoucherTemplateProps> = ({ data }) => {
           {/* Signature */}
           <div className="pb-2">
             <div className="flex items-baseline gap-2">
-              <span className="font-myanmar text-[17px] font-bold text-slate-900">
+              <span className="font-myanmar shrink-0 whitespace-nowrap text-[17px] font-bold text-slate-900">
                 လတ်မှတ်:
               </span>
               <div
