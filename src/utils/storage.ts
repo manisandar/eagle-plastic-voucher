@@ -1,29 +1,9 @@
+import { DEFAULT_CUSTOMERS } from '../data/customers';
 import type { Customer, Product } from '../types/voucher';
 
-const CUSTOMERS_KEY = 'eagle_plastic_customers_v1';
+const CUSTOMERS_KEY = 'eagle_plastic_customers_v2';
 const PRODUCTS_KEY = 'eagle_plastic_products_v3';
 const SIGN_NAME_KEY = 'eagle_plastic_sign_name_v2';
-
-const DEFAULT_CUSTOMERS: Customer[] = [
-  {
-    id: 'cust-1',
-    name: 'နှင်းပွင့်',
-    address: 'တောင်ဒဂုံ',
-    phone: '09799618704',
-  },
-  {
-    id: 'cust-2',
-    name: 'အလင်းမြစ်နန်းစံ',
-    address: 'မင်္ဂလာဒုံ',
-    phone: '09421055821',
-  },
-  {
-    id: 'cust-3',
-    name: 'မေဆွေစစ်',
-    address: 'လှိုင်သာယာ',
-    phone: '09771180951',
-  },
-];
 
 const DEFAULT_PRODUCTS: Product[] = [
   { id: 'prod-005', code: '၀၀၅ ပြောင်', defaultPrice: 430 },
