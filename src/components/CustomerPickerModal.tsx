@@ -1,0 +1,211 @@
+import React, { useMemo, useState } from 'react';
+import { MapPin, Phone, Plus, Search, User, X } from 'lucide-react';
+import type { Customer } from '../types/voucher';
+
+interface CustomerPickerModalProps {
+  isOpen: boolean;
+  customers: Customer[];
+  selectedCustomerId?: string;
+  onSelect: (customer: Customer) => void;
+  onAddCustomer: (data: Omit<Customer, 'id'>) => Customer;
+  onClose: () => void;
+}
+
+export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
+  isOpen,
+  customers,
+  selectedCustomerId,
+  onSelect,
+  onAddCustomer,
+  onClose,
+}) => {
+  const [search, setSearch] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newAddress, setNewAddress] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return customers;
+    return customers.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.address.toLowerCase().includes(q)
+    );
+  }, [customers, search]);
+
+  if (!isOpen) return null;
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+    const created = onAddCustomer({
+      name: newName.trim(),
+      address: newAddress.trim(),
+      phone: newPhone.trim(),
+    });
+    setNewName('');
+    setNewAddress('');
+    setNewPhone('');
+    setShowAddForm(false);
+    setSearch('');
+    onSelect(created);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-slate-50">
+      {/* Header */}
+      <div className="flex items-center justify-between bg-sky-600 px-4 py-3.5 text-white shadow-sm">
+        <h2 className="font-myanmar text-lg font-bold">ဝယ်သူ ရွေးချယ်ရန်</h2>
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 active:bg-white/25"
+          aria-label="ပိတ်ရန်"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Search Bar + Add New Customer directly below */}
+      <div className="border-b border-slate-200 bg-white p-4 space-y-3 shadow-xs">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ဝယ်သူအမည် သို့မဟုတ် ဖုန်းနံပါတ် ရှာရန်..."
+            className="font-myanmar w-full rounded-xl border border-slate-300 bg-slate-50 py-3.5 pl-11 pr-4 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+          />
+        </div>
+
+        {/* Add New Customer Button right below search bar */}
+        <button
+          type="button"
+          onClick={() => {
+            setShowAddForm((prev) => !prev);
+            if (!newName && search.trim()) {
+              setNewName(search.trim());
+            }
+          }}
+          className="font-myanmar flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-400 bg-sky-50 py-3.5 text-base font-semibold text-sky-700 transition active:scale-[0.99] active:bg-sky-100"
+        >
+          <Plus className="h-5 w-5" />
+          {showAddForm ? 'ပယ်ဖျက်ရန်' : 'ဝယ်သူအသစ် ထည့်ရန်'}
+        </button>
+
+        {/* Inline Add New Customer Form */}
+        {showAddForm && (
+          <form
+            onSubmit={handleCreate}
+            className="font-myanmar rounded-xl border border-sky-200 bg-sky-50/60 p-3.5 space-y-3"
+          >
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                ဝယ်သူအမည် *
+              </label>
+              <input
+                type="text"
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="ဥပမာ - နှင်းပွင့်"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  လိပ်စာ
+                </label>
+                <input
+                  type="text"
+                  value={newAddress}
+                  onChange={(e) => setNewAddress(e.target.value)}
+                  placeholder="ဥပမာ - တောင်ဒဂုံ"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  ဖုန်းနံပါတ်
+                </label>
+                <input
+                  type="tel"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  placeholder="ဥပမာ - 09799618704"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-sky-600 py-3 text-base font-bold text-white shadow-sm active:bg-sky-700"
+            >
+              သိမ်းဆည်းပြီး ရွေးချယ်မည်
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* Customer List */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="font-myanmar py-12 text-center text-slate-500">
+            <p className="text-base font-medium">ကိုက်ညီသော ဝယ်သူ မတွေ့ပါ။</p>
+            <p className="mt-1 text-sm">အသစ်ထည့်ရန် အပေါ်ရှိ &ldquo;ဝယ်သူအသစ် ထည့်ရန်&rdquo; ကို နှိပ်ပါ။</p>
+          </div>
+        ) : (
+          filtered.map((customer) => {
+            const isSelected = customer.id === selectedCustomerId;
+            return (
+              <button
+                key={customer.id}
+                type="button"
+                onClick={() => {
+                  onSelect(customer);
+                  onClose();
+                }}
+                className={`w-full rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
+                  isSelected
+                    ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-500/20'
+                    : 'border-slate-200 bg-white hover:border-sky-300'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+                      <User className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-slate-900">{customer.name}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                        {customer.address && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5" />
+                            {customer.address}
+                          </span>
+                        )}
+                        {customer.phone && (
+                          <span className="inline-flex items-center gap-1">
+                            <Phone className="h-3.5 w-3.5" />
+                            {customer.phone}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+};
