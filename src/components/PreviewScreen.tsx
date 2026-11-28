@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Download, Edit3, Share2, UserCog } from 'lucide-react';
+import { ArrowLeft, Download, Edit3, Share2, UserCog, X } from 'lucide-react';
 import type { VoucherData } from '../types/voucher';
 import {
-  downloadVoucherPng,
   generateVoucherPng,
   normalizeNumericInput,
+  saveVoucherToPhone,
   shareVoucherImage,
 } from '../utils/exportVoucher';
 import { VoucherTemplate } from './VoucherTemplate';
@@ -32,6 +32,7 @@ export const PreviewScreen: React.FC<PreviewScreenProps> = ({
   const [voucherHeight, setVoucherHeight] = useState(1123);
   const [isExporting, setIsExporting] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [savedImagePreview, setSavedImagePreview] = useState<string | null>(null);
 
   useEffect(() => {
     const updateScale = () => {
@@ -70,8 +71,16 @@ export const PreviewScreen: React.FC<PreviewScreenProps> = ({
     setIsExporting(true);
     try {
       const pngUrl = await generateVoucherPng(exportRef.current);
-      downloadVoucherPng(pngUrl, buildFilename());
-      showToast('ဘောင်ချာကို ဖုန်းထဲသို့ သိမ်းဆည်းပြီးပါပြီ။');
+      const result = await saveVoucherToPhone(
+        pngUrl,
+        buildFilename(),
+        data.customer?.name || 'Customer'
+      );
+      if (result === 'downloaded') {
+        showToast('ဘောင်ချာကို ဖုန်းထဲသို့ သိမ်းဆည်းပြီးပါပြီ။');
+      } else if (result === 'preview') {
+        setSavedImagePreview(pngUrl);
+      }
     } catch {
       showToast('ပုံထုတ်၍မရပါ။ ထပ်မံကြိုးစားပါ။');
     } finally {
@@ -232,6 +241,32 @@ export const PreviewScreen: React.FC<PreviewScreenProps> = ({
           </button>
         </div>
       </footer>
+
+      {/* iOS Long-Press Save Fallback Modal */}
+      {savedImagePreview && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/95 p-4 text-white">
+          <div className="flex items-center justify-between pb-3">
+            <p className="text-sm font-bold text-sky-300">
+              ပုံကို ဖိနှိပ်ပြီး &ldquo;Save Image&rdquo; ကို နှိပ်ပါ
+            </p>
+            <button
+              type="button"
+              onClick={() => setSavedImagePreview(null)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"
+              aria-label="ပိတ်ရန်"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="flex flex-1 items-center justify-center overflow-auto">
+            <img
+              src={savedImagePreview}
+              alt="Eagle Plastic Voucher"
+              className="max-h-full w-auto rounded-lg shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
