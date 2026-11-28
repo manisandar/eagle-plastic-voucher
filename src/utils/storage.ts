@@ -46,6 +46,13 @@ export function saveCustomer(customer: Omit<Customer, 'id'>): Customer {
   return newCustomer;
 }
 
+export function updateCustomer(customer: Customer): Customer[] {
+  const existing = loadCustomers();
+  const updated = existing.map((c) => (c.id === customer.id ? customer : c));
+  localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(updated));
+  return updated;
+}
+
 export function loadProducts(): Product[] {
   try {
     const raw = localStorage.getItem(PRODUCTS_KEY);

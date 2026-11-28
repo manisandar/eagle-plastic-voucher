@@ -10,6 +10,7 @@ import {
   saveCustomer,
   saveProduct,
   saveSignName,
+  updateCustomer,
 } from './utils/storage';
 
 function getTodayIso(): string {
@@ -37,6 +38,13 @@ export function App() {
     const created = saveCustomer(data);
     setCustomers(loadCustomers());
     return created;
+  };
+
+  const handleUpdateCustomer = (updated: Customer) => {
+    setCustomers(updateCustomer(updated));
+    setVoucher((prev) =>
+      prev.customer?.id === updated.id ? { ...prev, customer: updated } : prev
+    );
   };
 
   const handleAddProductToCatalog = (data: Omit<Product, 'id'>): Product => {
@@ -80,6 +88,7 @@ export function App() {
           setVoucher((prev) => ({ ...prev, customer }))
         }
         onAddCustomer={handleAddCustomer}
+        onUpdateCustomer={handleUpdateCustomer}
         onChangeDate={(date) => setVoucher((prev) => ({ ...prev, date }))}
         onNext={() => setStep('product')}
       />
