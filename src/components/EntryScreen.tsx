@@ -12,6 +12,7 @@ interface EntryScreenProps {
   onSelectCustomer: (customer: Customer) => void;
   onAddCustomer: (data: Omit<Customer, 'id'>) => Customer;
   onUpdateCustomer: (customer: Customer) => void;
+  onDeleteCustomer: (id: string) => void;
   onChangeDate: (date: string) => void;
   onNext: () => void;
 }
@@ -23,6 +24,7 @@ export const EntryScreen: React.FC<EntryScreenProps> = ({
   onSelectCustomer,
   onAddCustomer,
   onUpdateCustomer,
+  onDeleteCustomer,
   onChangeDate,
   onNext,
 }) => {
@@ -103,6 +105,7 @@ export const EntryScreen: React.FC<EntryScreenProps> = ({
         onSelect={onSelectCustomer}
         onAddCustomer={onAddCustomer}
         onUpdateCustomer={onUpdateCustomer}
+        onDeleteCustomer={onDeleteCustomer}
         onClose={() => setIsCustomerModalOpen(false)}
       />
 

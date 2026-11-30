@@ -4,6 +4,7 @@ import { PreviewScreen } from './components/PreviewScreen';
 import { ProductScreen } from './components/ProductScreen';
 import type { AppStep, Customer, Product, VoucherData, VoucherItem } from './types/voucher';
 import {
+  deleteCustomer,
   loadCustomers,
   loadProducts,
   loadSignName,
@@ -44,6 +45,13 @@ export function App() {
     setCustomers(updateCustomer(updated));
     setVoucher((prev) =>
       prev.customer?.id === updated.id ? { ...prev, customer: updated } : prev
+    );
+  };
+
+  const handleDeleteCustomer = (id: string) => {
+    setCustomers(deleteCustomer(id));
+    setVoucher((prev) =>
+      prev.customer?.id === id ? { ...prev, customer: null } : prev
     );
   };
 
@@ -89,6 +97,7 @@ export function App() {
         }
         onAddCustomer={handleAddCustomer}
         onUpdateCustomer={handleUpdateCustomer}
+        onDeleteCustomer={handleDeleteCustomer}
         onChangeDate={(date) => setVoucher((prev) => ({ ...prev, date }))}
         onNext={() => setStep('product')}
       />

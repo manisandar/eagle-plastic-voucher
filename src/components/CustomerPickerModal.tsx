@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { MapPin, Pencil, Phone, Plus, Search, User, X } from 'lucide-react';
+import { MapPin, Pencil, Phone, Plus, Search, Trash2, User, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Customer } from '../types/voucher';
 
 interface CustomerPickerModalProps {
@@ -9,6 +9,7 @@ interface CustomerPickerModalProps {
   onSelect: (customer: Customer) => void;
   onAddCustomer: (data: Omit<Customer, 'id'>) => Customer;
   onUpdateCustomer: (customer: Customer) => void;
+  onDeleteCustomer: (id: string) => void;
   onClose: () => void;
 }
 
@@ -19,6 +20,7 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
   onSelect,
   onAddCustomer,
   onUpdateCustomer,
+  onDeleteCustomer,
   onClose,
 }) => {
   const [search, setSearch] = useState('');
@@ -32,16 +34,26 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
   const [editAddress, setEditAddress] = useState('');
   const [editPhone, setEditPhone] = useState('');
 
+  const [pendingDeleteCustomer, setPendingDeleteCustomer] = useState<Customer | null>(null);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (pendingDeleteCustomer && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [pendingDeleteCustomer]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = !q
       ? [...customers]
       : customers.filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.phone.toLowerCase().includes(q) ||
-            c.address.toLowerCase().includes(q)
-        );
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q) ||
+          c.address.toLowerCase().includes(q)
+      );
     return list.sort((a, b) => a.name.localeCompare(b.name, ['my', 'en']));
   }, [customers, search]);
 
@@ -252,6 +264,14 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
                       သိမ်းဆည်းမည်
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDeleteCustomer(customer)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-bold text-rose-600 transition active:bg-rose-100"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    ဖျက်ရန်
+                  </button>
                 </form>
               );
             }
@@ -271,11 +291,10 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
                     onClose();
                   }
                 }}
-                className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
-                  isSelected
+                className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition active:scale-[0.99] ${isSelected
                     ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-500/20'
                     : 'border-slate-200 bg-white hover:border-sky-300'
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -316,6 +335,56 @@ export const CustomerPickerModal: React.FC<CustomerPickerModalProps> = ({
           })
         )}
       </div>
+      {/* Delete Customer Confirmation Dialog */}
+      <dialog
+        ref={deleteDialogRef}
+        aria-labelledby="delete-customer-dialog-title"
+        onClose={(e) => {
+          const action = e.currentTarget.returnValue;
+          e.currentTarget.returnValue = '';
+          if (action === 'delete' && pendingDeleteCustomer) {
+            onDeleteCustomer(pendingDeleteCustomer.id);
+            setEditingId(null);
+          }
+          setPendingDeleteCustomer(null);
+        }}
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-transparent p-0 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs"
+      >
+        {pendingDeleteCustomer && (
+          <div className="font-myanmar rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <div className="space-y-1">
+              <h1
+                id="delete-customer-dialog-title"
+                className="text-base font-bold text-slate-900"
+              >
+                ဝယ်သူ ဖျက်ရန် သေချာပါသလား?
+              </h1>
+              <p className="text-sm font-semibold text-slate-700">
+                {pendingDeleteCustomer.name}
+                {pendingDeleteCustomer.address ? ` (${pendingDeleteCustomer.address})` : ''}
+              </p>
+            </div>
+            <form method="dialog" className="flex gap-2 pt-1">
+              <button
+                type="submit"
+                value="cancel"
+                autoFocus
+                className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-700 active:bg-slate-100"
+              >
+                ပယ်ဖျက်ရန်
+              </button>
+              <button
+                type="submit"
+                value="delete"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 py-2.5 text-sm font-bold text-white active:bg-rose-700"
+              >
+                <Trash2 className="h-4 w-4" />
+                ဖျက်မည်
+              </button>
+            </form>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 };

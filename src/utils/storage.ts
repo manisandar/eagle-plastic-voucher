@@ -53,6 +53,13 @@ export function updateCustomer(customer: Customer): Customer[] {
   return updated;
 }
 
+export function deleteCustomer(id: string): Customer[] {
+  const existing = loadCustomers();
+  const updated = existing.filter((c) => c.id !== id);
+  localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(updated));
+  return updated;
+}
+
 export function loadProducts(): Product[] {
   try {
     const raw = localStorage.getItem(PRODUCTS_KEY);
